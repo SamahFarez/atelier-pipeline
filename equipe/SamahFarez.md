@@ -5,7 +5,7 @@
 
 ## Rôle(s)
 
-CI & Ops
+Plateforme, CI & Ops
 
 ## Ce que j'ai livré
 
