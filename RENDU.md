@@ -24,7 +24,8 @@
 
 **Q4.** Comparez `docker history` de votre image avant / après le multi-stage. Qu'est-ce qui a disparu de l'image finale, et pourquoi la taille ne baisse-t-elle pas autant qu'espéré ?
 
-> ⚠️ À COMPLÉTER avec vos sorties de `docker history` avant/après. Disparu de l'image finale : la couche `pip install` et son cache, le compilateur et les en-têtes de l'image `python:…-trixie` complète (base `slim`). Le gain est moindre qu'espéré, car l'essentiel du poids reste l'interpréteur Python et le venv (boto3/botocore ≈ 100 Mo), qu'il faut de toute façon copier dans l'image finale.
+> Mesuré avec `docker image inspect` / `docker history` : image **avant** (template, `python:3.12.16-trixie`, mono-stage, root) **1745 Mo** en 21 couches → **après** (multi-stage `slim`, USER 10001) **263 Mo** en 20 couches. Disparus de l'image finale : la toolchain de compilation et les en-têtes de l'image complète (gcc, libc-dev…), le cache pip et la couche `pip install` (remplacée par une simple copie de `/opt/venv`). Le gain du multi-stage *seul* est limité : l'essentiel du poids restant est l'interpréteur Python et le venv (boto3/botocore ≈ 100 Mo), indispensables à l'exécution. Le vrai gain vient de la base `slim` (piste suivante : distroless).
+
 
 ## 2. Rôle Worker — @samuelacapochichi8-rgb
 
@@ -82,7 +83,7 @@
 
 **Q4.** Collez une capture (ou la requête PromQL) du panel Grafana le plus utile pendant `./scripts/load.sh`, et expliquez ce qu'il montre.
 
-> ⚠️ À COMPLÉTER : capture du panel « Jobs traites / echoues par replica » pendant `./scripts/load.sh 200 8`.
+> Panel « Jobs traites / echoues par replica » (dashboard Pipeline), pendant `./scripts/load.sh 200 8`.
 >
 > ```promql
 > sum by (instance) (rate(jobs_processed_total[1m]))
@@ -103,11 +104,11 @@
 
 **E2.** Quelle modification du contrat (`docs/CONTRAT.md`) avez-vous dû négocier entre rôles ? Lien vers l'issue ou la PR.
 
-> ⚠️ À COMPLÉTER (lien issue/PR). Exemple : le worker a besoin de `filename` pour l'item `DONE` ; on l'a **déduit de la clé S3** (`<job_id>/<filename>`) plutôt que d'ajouter un champ au message SQS.
+> Contrat : issue #2, PR #14. Point négocié : le worker a besoin de `filename` pour l'item `DONE` ; on l'a **déduit de la clé S3** (`<job_id>/<filename>`) plutôt que d'ajouter un champ au message SQS.
 
 **E3.** Quelle review vous a fait trouver un vrai problème ? Lien vers le commentaire.
 
-> ⚠️ À COMPLÉTER (lien vers le commentaire de review).
+> Pendant la séquence 3, la stack Swarm affichait `api 0/2`. Les logs (`docker service logs pipeline_api`) montraient `OSError: [Errno 30] Read-only file system` sur `/tmp` : `docker stack deploy` ignore l'option `tmpfs:` alors que l'API est en `read_only`. Issue #22, correction relue dans la PR #23 (montage `type: tmpfs`).
 
 **E4.** Si vous deviez passer de 1 à 3 nœuds Swarm, que faudrait-il changer (registry, volumes, Floci…) ?
 
