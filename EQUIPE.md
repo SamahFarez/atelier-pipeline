@@ -10,7 +10,7 @@
 
 | Login GitHub | Rôle(s) | Prénom Nom |
 |---|---|---|
-| @LOGIN_API | API | <nom prénom> |
+| @SihamJ18 | API | Sihâm Jelti |
 
 ### Rôle 2 — Worker
 
