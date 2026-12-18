@@ -121,28 +121,39 @@
 
 | | |
 |---|---|
-| Issue | #… |
-| PR de correction | #… |
-| Détecté à / résolu à | … / … |
+| Issue | #24 |
+| PR de correction | #25 |
+| Détecté à / résolu à | 12:37:53 / 12:38:04 |
 
 **Résumé** (2 lignes, compréhensible par un non-technicien) :
 
-> …
+> Pendant l'incident, plus aucun rapport ne pouvait être déposé : la file SQS jobs avait été supprimée. Le service a été rétabli en relançant l'initialisation.
 
 **Chronologie** :
 
 | Heure | Événement |
 |---|---|
-| | |
+| 12:34:17 | Lancement de ./scripts/incident.sh (panne tirée au sort, délai 1 à 4 min) |
+| 12:34:17 | Surveillance : upload de test + état Floci/worker toutes les 10 s (jobs_failed_total de départ : 0) |
+| 12:37:53 | DÉTECTION : POST /upload répond 503, la queue SQS jobs n'existe plus |
+| 12:37:56 | Issue #24 ouverte : https://github.com/SamahFarez/atelier-pipeline/issues/24 |
+| 12:37:58 | Diagnostic collecté (ps, logs api/worker, état Floci, /healthz) et ajouté à l'issue |
+| 12:38:04 | RÉPARATION : docker compose run --rm init (initialisation idempotente : recrée la ressource manquante) |
+| 12:38:04 | Vérification : tests/e2e.sh vert, service rétabli |
+| 12:38:05 | État après réparation : queue=1 table=1 dlq=0 |
+| 12:38:11 | PR de correction #25 ouverte : https://github.com/SamahFarez/atelier-pipeline/pull/25 |
 
 **Cause racine** (les « 5 pourquoi ») :
 
-> …
+> Les dépôts échouaient → l'API ne trouvait plus la file SQS jobs → la ressource avait été supprimée en production → rien ne la recrée automatiquement → et /healthz ne vérifiait que le bucket, donc l'API restait « healthy » et aucun signal ne remontait.
 
 **Ce qui a bien marché / ce qui a mal marché** :
 
-> …
+> ✅ L'initialisation idempotente (init-aws.sh) a recréé la ressource en une commande, sans toucher aux données existantes.
+> ❌ /healthz restait « ok » pendant la panne : le HEALTHCHECK et la supervision étaient aveugles.
 
 **Actions pour que ça ne se reproduise pas** (avec un responsable chacune) :
 
-- [ ] …
+- [x] /healthz vérifie bucket + queue + table (@SihamJ18) : PR #25
+- [x] Alerte Api5xx (@SamahFarez) : PR #25
+- [ ] Relancer init automatiquement quand /healthz échoue (@SamahFarez)
