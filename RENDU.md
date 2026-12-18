@@ -94,7 +94,12 @@
 
 **E1.** Décrivez le rolling update de l'API (version affichée par `/healthz` avant/après) et le rollback sur l'image cassée : commandes, durée, y a-t-il eu une coupure ?
 
-> ⚠️ À COMPLÉTER avec vos sorties de la séquence 3. Attendu : `docker service update --image localhost:5000/pipeline-api:1.1.0 pipeline_api`, la boucle `curl /healthz` passe de `"1.0.0"` à `"1.1.0"`, les deux versions coexistent quelques secondes (`order: start-first`), aucune erreur. Image `broken` : healthcheck KO pendant `monitor: 30s` → `failure_action: rollback` → `rollback_completed … pipeline-api:1.1.0`.
+> **Rolling update 1.0.0 → 1.1.0** (`docker service update --image localhost:5000/pipeline-api:1.1.0 pipeline_api`) : une sonde interrogeait `/healthz` toutes les 0,5 s pendant toute la séquence. **208 sondes, 208 réponses `ok`, 0 erreur.** 52 réponses en `"version": "1.0.0"`, puis bascule à 12:25:23 et 156 réponses en `"1.1.0"`. Pendant quelques secondes les deux versions coexistent (`order: start-first`, `parallelism: 1`, `delay: 10s`) : la nouvelle tâche est *healthy* avant l'arrêt de l'ancienne, donc **aucune coupure**.
+>
+> **Rollback automatique** : image `broken` (`CMD ["false"]`) → les nouvelles tâches échouent leur healthcheck pendant `monitor: 30s` → `failure_action: rollback`. `docker service inspect pipeline_api` affiche `rollback_completed localhost:5000/pipeline-api:1.1.0`. Grâce à `start-first`, les anciennes tâches 1.1.0 n'ont jamais été arrêtées : toujours 0 erreur côté client.
+>
+> Bug trouvé pendant cette séquence : `docker stack deploy` ignore `tmpfs:`, l'API (read-only) plantait (`OSError: [Errno 30] Read-only file system: '/tmp/wgunicorn-…'`, api 0/2). Corrigé par un montage `type: tmpfs` dans `stack.yml` (issue #22, PR #23).
+
 
 **E2.** Quelle modification du contrat (`docs/CONTRAT.md`) avez-vous dû négocier entre rôles ? Lien vers l'issue ou la PR.
 
