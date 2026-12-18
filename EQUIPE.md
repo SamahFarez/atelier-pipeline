@@ -2,7 +2,7 @@
 
 **Nom de l'équipe** : <nom de l'équipe>
 
-**Dépôt** : https://github.com/<owner>/<repo>
+**Dépôt** : https://github.com/SamahFarez/atelier-pipeline
 
 <!-- Un tableau par rôle, séparés par un titre : chacun ne modifie que le sien, sans conflit avec les autres. -->
 
@@ -28,7 +28,7 @@
 
 | Login GitHub | Rôle(s) | Prénom Nom |
 |---|---|---|
-| @LOGIN_OPS | CI & Ops | <nom prénom> |
+| @SamahFarez | CI & Ops | Sameh Ikram Farez |
 
 <!--
 Règles :
