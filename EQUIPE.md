@@ -11,6 +11,7 @@
 | Login GitHub | Rôle(s) | Prénom Nom |
 |---|---|---|
 | @SihamJ18 | API | Sihâm Jelti |
+| @KEYEINES | Release & Observabilité | Ines KEYE WEKEM |
 
 ### Rôle 2 — Worker
 
