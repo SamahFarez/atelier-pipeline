@@ -89,3 +89,16 @@ def test_read_secret_prefers_file(tmp_path, monkeypatch):
     monkeypatch.setenv("AWS_ACCESS_KEY_ID", "from-env")
     assert api.read_secret("aws_access_key_id", "AWS_ACCESS_KEY_ID") == "from-file"
     assert api.read_secret("absent", "AWS_ACCESS_KEY_ID") == "from-env"
+
+
+def test_healthz_503_when_queue_deleted(client):
+    sqs = boto3.client("sqs")
+    sqs.delete_queue(QueueUrl=sqs.get_queue_url(QueueName="jobs")["QueueUrl"])
+    resp = client.get("/healthz")
+    assert resp.status_code == 503
+    assert resp.get_json()["status"] == "error"
+
+
+def test_healthz_503_when_table_deleted(client):
+    boto3.client("dynamodb").delete_table(TableName="results")
+    assert client.get("/healthz").status_code == 503

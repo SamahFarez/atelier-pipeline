@@ -1,0 +1,34 @@
+# Règles d'alerte Prometheus (http://localhost:9090/alerts) : ajoutées après l'incident de la séquence 4
+groups:
+  - name: pipeline
+    rules:
+      - alert: WorkerDown
+        expr: absent(up{job="worker"} == 1)
+        for: 30s
+        labels: {severity: critical}
+        annotations:
+          summary: "Aucun worker joignable : les jobs restent PENDING"
+      - alert: ApiDown
+        expr: absent(up{job="api"} == 1)
+        for: 30s
+        labels: {severity: critical}
+        annotations:
+          summary: "API injoignable"
+      - alert: Api5xx
+        expr: sum(rate(http_requests_total{code=~"5.."}[1m])) > 0
+        for: 30s
+        labels: {severity: critical}
+        annotations:
+          summary: "L'API renvoie des 5xx (ressource AWS manquante ? voir /healthz)"
+      - alert: JobsFailing
+        expr: sum(rate(jobs_failed_total[2m])) > 0
+        for: 30s
+        labels: {severity: warning}
+        annotations:
+          summary: "Le worker rejette des messages (FAILED / retry vers la DLQ)"
+      - alert: UploadsNotProcessed
+        expr: sum(increase(uploads_total[3m])) > 0 and on() sum(increase(jobs_processed_total[3m])) == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "Des fichiers sont déposés mais aucun job n'est traité"

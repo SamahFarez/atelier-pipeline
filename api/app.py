@@ -70,11 +70,15 @@ def count_request(response):
 
 @app.get("/healthz")
 def healthz():
+    # Vérifie les TROIS ressources du contrat : un bucket présent ne suffit pas (incident :
+    # queue ou table supprimée => /upload en 503 alors que /healthz restait « ok »).
     try:
         aws("s3").head_bucket(Bucket=BUCKET_NAME)
+        aws("sqs").get_queue_url(QueueName=QUEUE_NAME)
+        aws("dynamodb").describe_table(TableName=TABLE_NAME)
     except Exception as exc:  # noqa: BLE001 - toute erreur = dépendance indisponible
-        app.logger.warning("healthz: Floci injoignable (%s)", exc)
-        return jsonify(status="error", version=APP_VERSION), 503
+        app.logger.warning("healthz: ressource AWS indisponible (%s)", exc)
+        return jsonify(status="error", version=APP_VERSION, error=str(exc)[:200]), 503
     return jsonify(status="ok", version=APP_VERSION), 200
 
 

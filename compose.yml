@@ -66,6 +66,7 @@ services:
     <<: *hardening
     environment: *aws-env
     stop_grace_period: 15s             # laisse le temps de finir le long polling (10 s)
+    restart: unless-stopped            # un worker qui plante redémarre seul
     depends_on:
       init:
         condition: service_completed_successfully
@@ -75,6 +76,7 @@ services:
     image: prom/prometheus:v3.16.0
     volumes:
       - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
       - prometheus-data:/prometheus
     ports:
       - "9090:9090"
