@@ -28,3 +28,8 @@ Plateforme, CI & Ops
 ```text
 (collez la sortie ici)
 ```
+
+## Difficultés rencontrées (ajout)
+- Swarm : `docker stack deploy` ignore `tmpfs:`, l'API crashait (/tmp en lecture seule) → montage tmpfs en volume (#22, #23)
+- Docker installé via snap bloquait `no-new-privileges` → passage à docker-ce (apt)
+- Incident simulé : queue SQS supprimée, détecté par /healthz et corrigé avec alertes Prometheus (#24, #25)
