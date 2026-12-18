@@ -18,7 +18,9 @@ x-hardening: &hardening
   user: "10001"
   cap_drop: [ALL]
   read_only: true
-  tmpfs: [/tmp]
+  volumes:                       # stack deploy ignore `tmpfs:` : montage tmpfs explicite
+    - type: tmpfs
+      target: /tmp
 
 services:
   floci:
