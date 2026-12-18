@@ -16,7 +16,7 @@
 
 | Login GitHub | Rôle(s) | Prénom Nom |
 |---|---|---|
-| @LOGIN_WORKER | Worker | <nom prénom> |
+| @samuelacapochichi8-rgb | Worker | Samuela CAPO-CHICHI |
 
 ### Rôle 3 — Plateforme
 
