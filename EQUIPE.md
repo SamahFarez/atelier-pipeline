@@ -1,6 +1,6 @@
 # 👥 Équipe
 
-**Nom de l'équipe** : EQUIPE MAGIE
+**Nom de l'équipe** : EQUIPE MAGIQUE
 
 **Dépôt** : https://github.com/SamahFarez/atelier-pipeline
 
